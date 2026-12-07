@@ -6,7 +6,7 @@ export const meta = {
     { title: 'Synthesis', detail: 'Opus: the findings deduplicated, ranked, mapped to the code, drafted as directives', model: 'opus' },
   ],
 }
-const S = '/home/exedev/.claude/projects/-home-exedev-workspace-tinyoffice/directives'
+const S = process.env.TINY_OFFICE_ARCHIVE_DIRECTIVES ?? './docs/history/directives'
 const PERSONAS = [
   { id: 'low-vision', who: 'a low-vision person on a phone' },
   { id: 'blind', who: 'a blind person on a phone, with VoiceOver' },

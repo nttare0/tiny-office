@@ -3,7 +3,7 @@ export const meta = {
   description: 'The two branches of round sixteen that built green but reported themselves not ok for faults outside their work (reflow at 200%, the e2e specs brought up to date) are merged into main one at a time by Sonnet, checks green, pushed',
   phases: [{ title: 'Merge', detail: 'one at a time into main', model: 'sonnet' }],
 }
-const S = '/home/exedev/.claude/projects/-home-exedev-workspace-tinyoffice/directives'
+const S = process.env.TINY_OFFICE_ARCHIVE_DIRECTIVES ?? './docs/history/directives'
 const MERGE_SCHEMA = { type: 'object', properties: { merged: { type: 'boolean' }, commit: { type: 'string' }, tests: { type: 'string' }, notes: { type: 'string' } }, required: ['merged', 'tests', 'notes'] }
 const mergePrompt = (id, r) => `Merge the finished branch into main and leave main green. The main checkout is /home/exedev/workspace/tinyoffice-next (branch main: the rebuilt tree became main on 2026-10-11); the branch is ${r.branch} at ${r.commit} (worktree ${r.worktree}). Other merges run one at a time through this same checkout. Steps:
 0. \`git -C ${r.worktree} ls-files node_modules\` must print nothing; if it prints a path, in the worktree run \`git rm --cached node_modules && git commit -m "Drop the node_modules link"\` first. Never let a merge replace main's real node_modules directory.

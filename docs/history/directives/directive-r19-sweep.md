@@ -2,7 +2,7 @@
 
 **Paul, 2026-10-11:** *"Do a dead code sweep. Lots of stuff has been removed. Signing, apps, and so forth. My guess is a lot of your docs and comments are out of date after this level of change and we have unused functions. Maybe a fast classifier in Sonnet followed by a removal pass in Opus."*
 
-Two passes. **Classifiers** (Sonnet, read-only, one per area, in parallel) list candidates with evidence. **The remover** (Opus, one worktree) checks each candidate itself, removes or rewrites, and leaves a lint behind so the tree stays clean. The lists live outside the repo at `/home/exedev/.claude/projects/-home-exedev-workspace-tinyoffice/sweep/<area>.md`.
+Two passes. **Classifiers** (Sonnet, read-only, one per area, in parallel) list candidates with evidence. **The remover** (Opus, one worktree) checks each candidate itself, removes or rewrites, and leaves a lint behind so the tree stays clean. The lists were kept outside the repo.
 
 ## What counts
 

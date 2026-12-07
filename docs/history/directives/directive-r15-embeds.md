@@ -20,7 +20,7 @@
 
 ## Where
 
-`src/apps/deck/view.ts` (subPage's img and web branches, the card drawing), `src/apps/deck/editor.ts` (the live card over the slide, in the editor and the show), `src/kit/embeds.ts` (embedCaption with the author's title; a kind's glyph), `src/doc/model.ts` and `src/doc/tlo.ts` (the titled embed), `src/lint.ts`/`src/apps/deck/lint.ts` (truth), `test/doc/tlo-grammar.ts` (the link-line form), tests: node for the kernel and the lint, browser for the live card on a slide (tap loads; keys still turn), the reader's SVG card as a link, the picture's fallback card, and the phone case of 3 once found. The Bronx deck itself is the fixture: `test/fixtures/lint/bronx.tlo` (the text is in the session's scratchpad at /tmp/claude-1000/-home-exedev-workspace-tinyoffice/7de83a2a-80e4-46c1-9dd6-7102e07d37c1/scratchpad/bronx.tlo; copy it).
+`src/apps/deck/view.ts` (subPage's img and web branches, the card drawing), `src/apps/deck/editor.ts` (the live card over the slide, in the editor and the show), `src/kit/embeds.ts` (embedCaption with the author's title; a kind's glyph), `src/doc/model.ts` and `src/doc/tlo.ts` (the titled embed), `src/lint.ts`/`src/apps/deck/lint.ts` (truth), `test/doc/tlo-grammar.ts` (the link-line form), tests: node for the kernel and the lint, browser for the live card on a slide (tap loads; keys still turn), the reader's SVG card as a link, the picture's fallback card, and the phone case of 3 once found. The Bronx deck itself is the fixture: `test/fixtures/lint/bronx.tlo`.
 
 ## Not this
 
