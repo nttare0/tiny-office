@@ -7,7 +7,7 @@ export const meta = {
   ],
 }
 
-const S = '/home/exedev/.claude/projects/-home-exedev-workspace-tinyoffice/directives'
+const S = process.env.TINY_OFFICE_ARCHIVE_DIRECTIVES ?? './docs/history/directives'
 const TASKS = [
   { id: 'r6-perf', directive: `${S}/directive-r6-perf.md`, what: 'a keystroke costs only what it changed: the link (encode, replaceState, keep, title, signature) is projected when typing pauses and flushed before anything reads it, the editor never re-reads its own echo, the bar draws only when what it shows changes, icons and plurals are memoized; measured with a 1,500-word document' },
   { id: 'r6-urls', directive: `${S}/directive-r6-urls.md`, what: 'no hyphen in any generated link: the alphabet writes ~ for 62 and reads - leniently, every validator and the skill agree, the crypto vectors keep their bytes' },
@@ -23,7 +23,7 @@ const MERGE_SCHEMA = { type: 'object', properties: { merged: { type: 'boolean' }
 
 const buildPrompt = (k) => `You are building one item of round six for Tiny Little Office's rebuilt tree: ${k.what}. The design is in your directive ${k.directive}: read it in full first, then ${S}/directive-r6-common.md and ${S}/directive-r4-common.md (the contract), then every file the directive names, in full.
 1. Create your worktree from the CURRENT next: \`git -C /home/exedev/workspace/tinyoffice-next worktree add -b next-${k.id} /home/exedev/workspace/tinyoffice-next-${k.id} next\` (if the path exists, use it), then \`ln -s /home/exedev/workspace/tinyoffice-next/node_modules /home/exedev/workspace/tinyoffice-next-${k.id}/node_modules\` (skip if present). NEVER commit that link: node_modules must never appear in \`git status\`; if it does, \`git rm --cached node_modules\` before committing. Work ONLY in that worktree. Never push, deploy, or touch /home/exedev/workspace/tinyoffice-next or another worktree.
-2. Build it as the directive says: reproduce with a failing test first; one test command at a time, never in the background (a 2-core box shared with another agent); WIP commits; final commit(s) on next-${k.id} in the house voice ending in "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>". Leave the worktree in place.
+2. Build it as the directive says: reproduce with a failing test first; one test command at a time, never in the background (a 2-core box shared with another agent); WIP commits; final commit(s) on next-${k.id} in the house voice. Leave the worktree in place.
 Return the structured report the contract asks for (ok=true only when every check is green).`
 
 const mergePrompt = (id, r) => `Merge the finished branch into next and leave next green. The next checkout is /home/exedev/workspace/tinyoffice-next (branch next); the branch is ${r.branch} at ${r.commit} (worktree ${r.worktree}). Other merges run one at a time through this same checkout. Steps:
