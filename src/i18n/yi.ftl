@@ -3291,9 +3291,9 @@ drawer-google-drive-unavailable = באַקאַפּ צו Google Drive איז נא
 ## Saved documents
 
 # en: d0d345f50784d6824741e549ee71454543c78be3
-home-saved-documents = געהיטע דאָקומענטן
+home-saved-documents = געהיטע דאקומענטן
 # en: 1f3373ce03a346bdee93171c4bb8f4e2c86b2580
-home-saved-description = דאָקומענטן געהיט אויף דעם מיטל.
+home-saved-description = דאקומענטן געהיט אויף דעם מיטל.
 # en: 6413428b392bec57ed1ee47b8037b4fb575f77bf
 home-saved-empty = דײַנע געהיטע דאָקומענטן וועלן זיך דאָ באַווײַזן.
 # en: d3eb87bb0712c0bcadf289763a38e3daf615f2b8

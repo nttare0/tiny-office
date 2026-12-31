@@ -1,7 +1,4 @@
-// A tag deploys, from GitHub Actions (Paul, 2026-10-11: "GitHub Actions can handle the
-// deploy to Cloudflare"): .github/workflows/deploy.yml runs scripts/deploy.mjs with the three secrets on a tag v*,
-// checks the live site against the build, and makes the release; every action any workflow uses is pinned by its
-// commit; and the deploy script refuses, with a sentence naming it, when a secret it needs is missing.
+// CI checks the project without deploying; the optional Cloudflare deploy script checks its credentials and its dry run.
 import { test, expect } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -13,100 +10,22 @@ const root = join(import.meta.dirname, '..');
 const read = (path: string) => readFileSync(join(root, path), 'utf8');
 const SECRETS = ['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID', 'NPM_TOKEN'];
 
-interface Step {
-  name?: string;
-  uses?: string;
-  run?: string;
-  env?: Record<string, string>;
-  with?: Record<string, unknown>;
-}
-interface Job {
-  'runs-on': string;
-  needs?: string;
-  environment?: string;
-  permissions?: Record<string, string>;
-  env?: Record<string, string>;
-  steps: Step[];
-}
 interface Workflow {
   on: Record<string, unknown>;
   permissions: Record<string, string>;
-  concurrency: { group: string; 'cancel-in-progress': boolean };
-  jobs: Record<string, Job>;
+  jobs: Record<string, { steps: { run?: string }[] }>;
 }
 
-test('a tag v* deploys: the checks and both Workers by npm run deploy with the three secrets, then the live site against the build, then the release', () => {
-  const w = yaml(read('.github/workflows/deploy.yml')) as Workflow;
-  // A tag, or a run by hand for a tag already pushed; never a push to main, never a pull request.
-  expect(Object.keys(w.on).sort()).toEqual(['push', 'workflow_dispatch']);
-  expect(w.on.push).toEqual({ tags: ['v*'] });
-  expect((w.on.workflow_dispatch as { inputs: Record<string, { required: boolean }> }).inputs.tag.required).toBe(true);
-  // One at a time, and a deploy under way is never cancelled by the next.
-  expect(w.concurrency).toEqual({ group: 'deploy', 'cancel-in-progress': false });
-  expect(w.permissions).toEqual({ contents: 'read' });
-
-  const deploy = w.jobs.deploy;
-  expect(deploy['runs-on']).toBe('ubuntu-latest');
-  expect(deploy.environment).toBe('production');
-  // The job that holds the Cloudflare and npm tokens may read the code and ask for an identity for provenance: nothing else.
-  expect(deploy.permissions).toEqual({ contents: 'read', 'id-token': 'write' });
-  const runs = deploy.steps.map((s) => s.run ?? '');
-  const at = (cmd: string) => runs.findIndex((r) => r.split('\n').some((l) => l.trim().startsWith(cmd)));
-  for (const cmd of ['npm ci', 'npx playwright install --with-deps chromium webkit', 'bash scripts/fonts-box.sh', 'npm run deploy', 'npm run verify-deploy -- https://tinylittleoffice.com/'])
-    expect(at(cmd), cmd).toBeGreaterThanOrEqual(0);
-  expect(at('npm ci')).toBeLessThan(at('npm run deploy'));
-  expect(at('npm run deploy')).toBeLessThan(at('npm run verify-deploy'));
-  expect(runs.join('\n')).toMatch(/apt-get install -y[^\n]*fonts-noto-core fonts-noto-cjk fonts-noto-extra/);
-  // The secrets go to the deploy step alone, by name; no other step and no job-wide env sees one.
-  const ship = deploy.steps[at('npm run deploy')];
-  expect(ship.env).toEqual(Object.fromEntries(SECRETS.map((k) => [k, `\${{ secrets.${k} }}`])));
-  for (const s of deploy.steps.filter((s) => s !== ship)) expect(JSON.stringify(s), s.name).not.toMatch(/secrets\./);
-  expect(JSON.stringify(deploy.env ?? {})).not.toMatch(/secrets\./);
-  // The tag is checked out with its history, so version.json names it and verify-deploy can find its commit.
-  const checkout = deploy.steps.find((s) => s.uses?.startsWith('actions/checkout@'))!;
-  expect(checkout.with).toMatchObject({ 'fetch-depth': 0 });
-
-  // The release, after the deploy: the tag's build attested, and the notes (scripts/release-notes.ts) as its body.
-  const release = w.jobs.release;
-  expect(release.needs).toBe('deploy');
-  expect(release.permissions).toEqual({ contents: 'write', 'id-token': 'write', attestations: 'write' });
-  const rel = release.steps.map((s) => s.run ?? '').join('\n');
-  expect(rel).toMatch(/node scripts\/release-notes\.ts [^\n]*> notes\.md/);
-  expect(rel).toMatch(/gh release create [^\n]*--notes-file notes\.md/);
-  expect(release.steps.some((s) => s.uses?.startsWith('actions/attest-build-provenance@'))).toBe(true);
-  expect(JSON.stringify(release)).not.toMatch(/secrets\.(CLOUDFLARE|NPM)/);
-  // One workflow makes a release: the old release workflow is folded into this one.
-  expect(readdirSync(join(root, '.github/workflows')).sort()).toEqual(['ci.yml', 'deploy.yml', 'pages.yml']);
+test('CI has read-only permissions and cannot deploy or publish', () => {
+  const files = readdirSync(join(root, '.github/workflows'));
+  expect(files).toEqual(['ci.yml']);
+  const ci = yaml(read('.github/workflows/ci.yml')) as Workflow;
+  expect(ci.permissions).toEqual({ contents: 'read' });
+  const runs = ci.jobs.check.steps.map((step) => step.run ?? '').join('\n');
+  expect(runs).not.toMatch(/npm (?:run deploy|publish)|wrangler (?:deploy|d1 migrations apply)/);
 });
 
-test('the mirror (docs/mirror.md): after a deploy that succeeded, or by hand, the tag built for GitHub Pages and published there, then its version.json checked', () => {
-  const w = yaml(read('.github/workflows/pages.yml')) as Workflow & { env: Record<string, string> };
-  expect(Object.keys(w.on).sort()).toEqual(['workflow_dispatch', 'workflow_run']);
-  expect(w.on.workflow_run).toEqual({ workflows: ['Deploy'], types: ['completed'] });
-  expect((yaml(read('.github/workflows/deploy.yml')) as { name: string }).name).toBe('Deploy');
-  expect(w.permissions).toEqual({ contents: 'read' });
-  expect(w.env.MIRROR).toBe('https://aboard-io.github.io/tinylittleoffice/');
-  const job = w.jobs.mirror as Job & { if: string; environment: { name: string } };
-  expect(job.if).toContain("github.event.workflow_run.conclusion == 'success'");
-  expect(job.permissions).toEqual({ contents: 'read', pages: 'write', 'id-token': 'write' });
-  expect(job.environment.name).toBe('github-pages');
-  // No secret: the mirror holds nothing of Cloudflare's or npm's.
-  expect(read('.github/workflows/pages.yml')).not.toMatch(/secrets\./);
-  const at = (what: string) => job.steps.findIndex((s) => s.uses?.startsWith(what) || (s.run ?? '').includes(what));
-  const order = [
-    'actions/checkout@',
-    'npm ci',
-    'npm run build:mirror',
-    'node scripts/check-build.ts',
-    'actions/configure-pages@',
-    'actions/upload-pages-artifact@',
-    'actions/deploy-pages@',
-    'version.json?run=',
-  ];
-  order.forEach((what, i) => expect(at(what), what).toBeGreaterThan(i ? at(order[i - 1]) : -1));
-  expect(job.steps[at('actions/checkout@')].with?.ref).toBe('refs/tags/${{ steps.tag.outputs.tag }}');
-  expect(job.steps[at('actions/upload-pages-artifact@')].with).toEqual({ path: 'dist', 'include-hidden-files': true });
-  // The mirror's settings are one npm script's.
+test('the optional mirror build keeps its explicit settings', () => {
   const scripts = JSON.parse(read('package.json')).scripts as Record<string, string>;
   expect(scripts['build:mirror']).toBe('VITE_SITE_URL=https://aboard-io.github.io/tinylittleoffice/ VITE_CSP_META=1 VITE_CARDS=0 VITE_TINIER=https://tinier.tinylittleoffice.com/ npm run build');
 });
@@ -123,7 +42,7 @@ test('every action a workflow uses is pinned by its full commit hash, with its v
       expect(m[1], `${f}: ${line.trim()}`).toMatch(/^[\w.-]+\/[\w./-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$/);
     }
   }
-  expect(seen).toBeGreaterThanOrEqual(6);
+  expect(seen).toBeGreaterThanOrEqual(2);
 });
 
 test('CI runs on pushes to main and on pull requests, with no secret', () => {
