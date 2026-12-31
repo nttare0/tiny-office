@@ -1,6 +1,6 @@
 /**
  * A build for a host other than Cloudflare's: the mirror on GitHub Pages, https://aboard-io.github.io/tinylittleoffice/
- * (docs/mirror.md, .github/workflows/pages.yml), so a link keeps opening when tinylittleoffice.com is down (Paul,
+ * (docs/mirror.md), so a link keeps opening when tinylittleoffice.com is down (Paul,
  * 2026-10-15, issue #13). Two things differ from the site's build, each by a setting, and a build without them is the
  * site's, byte for byte:
  *

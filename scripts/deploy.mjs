@@ -19,9 +19,9 @@
  * (`tinier/wrangler.jsonc`), and the command line on npm (packages/doc, when it is not private and npm has not its
  * version yet; with provenance when a GitHub runner runs this).
  *
- * Two callers, one script: a tag v* on GitHub (.github/workflows/deploy.yml, the runner's log public), or a
- * maintainer's machine. CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID and NPM_TOKEN come from the environment (the
- * repository's secrets, on a runner) or else from this checkout's .env (never committed). They are taken out of the
+ * A maintainer runs this on a machine, or from a separately configured deployment workflow.
+ * CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID and NPM_TOKEN come from the environment (repository secrets,
+ * on a configured runner) or else from this checkout's .env (never committed). They are taken out of the
  * environment before any check runs, so no test, build or dependency's script sees one, and handed to Wrangler and
  * npm alone; none is printed. A missing one stops everything, before the checks, in a sentence naming it. Before the
  * checks too: each Worker's secret BRAKE_KEY must exist (the shortener's and the site's, each set once, by hand), or
@@ -54,7 +54,7 @@ const missing = ['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID', ...(cli.privat
 if (missing.length) {
   const names = missing.length === 1 ? missing[0] : `${missing.slice(0, -1).join(', ')} and ${missing.at(-1)}`;
   stop(
-    `Not deployed: ${names} ${missing.length === 1 ? 'is' : 'are'} not set. On GitHub ${missing.length === 1 ? 'it is a repository secret' : 'each is a repository secret'} the deploy workflow names; ` +
+    `Not deployed: ${names} ${missing.length === 1 ? 'is' : 'are'} not set. On GitHub ${missing.length === 1 ? 'it can be a repository secret' : 'each can be a repository secret'} in a configured deploy workflow; ` +
       `on a machine, put ${missing.length === 1 ? 'it' : 'them'} in the environment or in this checkout's .env (never committed). docs/self-host.md says where each comes from.`,
   );
 }

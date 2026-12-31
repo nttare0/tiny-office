@@ -3205,9 +3205,9 @@ drawer-google-drive-unavailable = Google Drive ব্যাকআপ এখন�
 ## Saved documents
 
 # en: d0d345f50784d6824741e549ee71454543c78be3
-home-saved-documents = সংরক্ষিত নথি
+home-saved-documents = সংরক্ষিত ডকুমেন্ট
 # en: 1f3373ce03a346bdee93171c4bb8f4e2c86b2580
-home-saved-description = এই ডিভাইসে সংরক্ষিত নথি।
+home-saved-description = এই ডিভাইসে সংরক্ষিত ডকুমেন্ট।
 # en: 6413428b392bec57ed1ee47b8037b4fb575f77bf
 home-saved-empty = আপনার সংরক্ষিত নথি এখানে দেখা যাবে।
 # en: d3eb87bb0712c0bcadf289763a38e3daf615f2b8

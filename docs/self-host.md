@@ -114,58 +114,16 @@ makes links to your copy.
 
 Open your site, write something, make a short link and open it in another browser.
 
-### From GitHub, on a tag
+### GitHub Actions and releases
 
-A fork can deploy the way tinylittleoffice.com does: `.github/workflows/deploy.yml` runs the same script on a
-GitHub runner when a tag `v*` is pushed. Put the three names above in the fork's Settings → Secrets and variables →
-Actions as repository secrets, make an environment `production` (Settings → Environments; no reviewers needed), and
-change `https://tinylittleoffice.com/` in the workflow to your address. The workflows assume these settings, set by
-hand on GitHub as aboard-io/tinylittleoffice has them:
+This checkout provides `.github/workflows/ci.yml` for checks on pull requests and pushes to `main`. It does not
+include a workflow that deploys to Cloudflare, publishes a package, or creates a release. A tag alone will not
+run `npm run deploy`. If you want automated deployments, configure a separate workflow for your own account,
+domains, secrets and approval policy; review the Worker configurations and package name before publishing.
+The CI workflow uses a non-production site address and does not need deployment credentials.
 
-- Settings → Environments → `production`: no required reviewers (the tag is the approval), no wait timer;
-  **Deployment branches and tags**: selected, the tag rule `v*`, so nothing but a tag deploys. Stronger: keep the
-  three secrets in that environment rather than the repository (the workflow reads them the same way), so only a
-  run from a tag `v*` can read them at all, not any workflow someone with write access adds on a branch.
-- A tag ruleset (Settings → Rules → Rulesets → New tag ruleset): enforcement **Active**, target the pattern `v*`;
-  **Restrict creations**, **Restrict updates**, **Restrict deletions**, **Block force pushes**; bypass list: the
-  **Maintain** role (and the organization's admins), so only maintainers can create a tag `v*`, and so only they
-  can deploy. The workflows assume this ruleset: a tag `v*` that exists is a maintainer's decision to ship.
-- Settings → Actions → General → Workflow permissions: leave **Read repository contents** as the default; the
-  deploy workflow asks for its own per job: the deploy `contents: read` and `id-token: write` (npm's provenance),
-  the release `contents: write`, `id-token: write` and `attestations: write`.
-- A branch ruleset on `main` requiring the check `check` (the CI workflow's one job, `.github/workflows/ci.yml`:
-  every check a deploy runs, then the lints, the advisories and the build made twice), chosen once CI has run on
-  main once.
-
-Then:
-
-```sh
-git tag -s v1.0.0 -m "v1.0.0" && git push origin v1.0.0
-```
-
-### How tinylittleoffice.com is deployed
-
-Every deploy of tinylittleoffice.com is a tag `v*` on https://github.com/aboard-io/tinylittleoffice, and its whole
-log is public: the repository's **Actions** tab, the workflow **Deploy**, one run per tag. A run:
-
-1. checks the tag out and installs what the lockfile names (`npm ci`), the browsers and the fonts the tests measure in;
-2. runs `npm run deploy` with the three secrets, which only that step is given: the checks, the shortener's
-   migrations, the site, the shortener, and the command line on npm, published with **provenance** (npm's record
-   of the repository, the commit and the workflow run that built the package, vouched for by the runner's identity:
-   the package's page on npmjs.com shows it, and `npm audit signatures` checks it); a prerelease (1.1.0-next) is
-   published under its own tag, `next`, and `latest` is moved to it, so `npx tinylittleoffice` is always the newest;
-3. fetches every file of the live site and compares it with the build (`npm run verify-deploy`), and fails the
-   run if one differs;
-4. builds the tag again, shows it is the same bytes, attests it, checks once more that it is what the site
-   serves, and makes the GitHub release with the archive and its notes (`scripts/release-notes.ts`: the commit,
-   the policy's script hashes, how to check them).
-
-To check it yourself, from any clone:
-
-```sh
-npm run verify-deploy -- https://tinylittleoffice.com/        # the commit the site says it runs, built here and compared file by file
-gh attestation verify tinylittleoffice-v1.0.0.tar.gz -R aboard-io/tinylittleoffice   # the release's archive, built by that workflow
-```
+To check a deployed copy against its source, use `npm run verify-deploy -- https://your.site/` from a clone
+that has the commit and the same build settings.
 
 ## 5. Telling copies apart
 

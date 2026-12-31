@@ -6,11 +6,10 @@ the repository, with no domain of its own: nothing of ours stands between it and
 
 ## What it is
 
-The same tag as tinylittleoffice.com, built again for its address. Once a deploy of tinylittleoffice.com succeeds
-(`.github/workflows/deploy.yml`), `.github/workflows/pages.yml` checks out the tag it deployed, builds it with
-`npm run build:mirror`, publishes `dist/` to Pages and checks that the mirror's `/version.json` names the tag. It can
-also be run by hand for a tag already deployed (Actions, **Pages mirror**, Run workflow). Its About dialog and its
-`/version.json` name the commit and the tag, as the site's do.
+A static build can serve a copy at a GitHub Pages address. This checkout does not include an automatic Pages
+publishing workflow; building or deploying a mirror is an explicit setup step for its owner. The existing
+`npm run build:mirror` script contains the original site's example addresses: change those settings for your
+own site and shortener before publishing. Its About dialog and `/version.json` name the commit and tag used.
 
 The build differs from the site's by four settings, all in the one npm script:
 
@@ -75,8 +74,6 @@ else on the mirror works.
 
 ## Turning it on
 
-Pages is on for the repository with GitHub Actions as its source (Settings, Pages; or
-`gh api -X POST repos/aboard-io/tinylittleoffice/pages -f build_type=workflow`). The `github-pages` environment
-lets only `main` publish, which is where a run after a deploy runs; the workflow checks out the tag inside it. A fork's
-copy is at `https://<owner>.github.io/<repository>/`: change `MIRROR` in the workflow and the address in
-`npm run build:mirror` to it.
+Enable GitHub Pages for your repository and choose a publishing method. For a copy at
+`https://<owner>.github.io/<repository>/`, update the address and shortener in the build settings before you
+build. The CI workflow only runs checks; it does not publish Pages or deploy a site.
